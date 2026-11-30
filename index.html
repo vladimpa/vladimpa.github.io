@@ -1,30 +1,976 @@
-<!DOCTYPE html>
-<html>
-    <head>
-        <meta charset="UTF-8">
-        <title>День Космонавтики</title>
-        <link rel="stylesheet" href="css.css">
-        <link rel="stylesheet" href="path/to/font-awesome/css/font-awesome.min.css">
-    </head>
-    <body>
-        <header>
-            <nav>
-                <a class="navig">Сотворение мира</a>
-                <a class="navig" href = "page2.html">Асы</a>
-                <a class="navig" href = "page3.html">9 миров</a>
-            </nav>
-        </header>
-        <main>
-            <div class="main">
-                <h1 class="gradient">Скандинавская</h1>
-                <h2 class="gradient">Мифология</h2>
-            </div>
-            <div id="Общая" class="o">
-                <h1>Сотворение мира</h1>
-                <p class="h">В начале, как водится, был полный бардак — то есть первичный хаос и по совместительству мировая бездна, называемые также Гиннунгагап. Долго ли, коротко ли, но там зародился мир льдов и туманов Нифльхейм, а также огненный мир Муспельхейм. Заселили эти миры, соответственно, ледяные и огненные великаны.Поскольку в ледяном царстве был источник Хвельгемир, чья вода постоянно замерзала, но не переставала течь, то через некоторое время ледяные глыбы приблизились к огню и там начали таять. Так появились инеистый великан Имир и корова Аудумла. Корова лизала покрытые солёным нифльхеймским инеем каменные глыбы и кормила молоком Имира (а потом — и всех порождённых им от самого себя великанов-йотунов). Что содержали в себе замёрзшие воды источника Хвельгемира, точно не известно, но, судя по всему, они были на удивление питательными: из одного такого камушка Аудумла вылизала — ни много ни мало — самого Бури, прародителя асов!
+<!doctype html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1,viewport-fit=cover">
+<meta name="theme-color" content="#05040a">
+<title>Где мои вещи?</title>
+<link rel="preconnect" href="https://fonts.googleapis.com">
+<link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+<link href="https://fonts.googleapis.com/css2?family=Exo+2:wght@400;600;700&family=Philosopher:wght@400;700&family=Russo+One&display=swap" rel="stylesheet">
+<style>
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html{color-scheme:dark}
+body{
+  margin:0;min-height:100dvh;color:#e9e6f5;background:#05040a;
+  font:15px/1.35 'Exo 2',system-ui,sans-serif;
+  padding-bottom:calc(32px + env(safe-area-inset-bottom));
+  background-image:
+    radial-gradient(60% 40% at 15% 0%,rgba(122,60,255,.18),transparent 70%),
+    radial-gradient(60% 40% at 90% 100%,rgba(255,138,61,.10),transparent 70%);
+  background-attachment:fixed;
+}
+body.has-bar{padding-bottom:calc(130px + env(safe-area-inset-bottom))}
+button{font:inherit;color:inherit}
 
-Дальше асы и великаны некоторое время сосуществовали мирно — известно, например, что сын Бури по имени Бёр взял себе в жёны великаншу Бестлу, и у них родились три сына: Один, Вили и Ве. Проблемы начались, когда мальчики подросли, — неясно, за что и почему, но они убили своего прародителя Имира. Более того: в потоках крови раненого гиганта утонули все инеистые великаны (кроме внука Имира, которого звали Бергельмир, и его семьи, — благодаря этому род инеистых великанов полностью не прервался).</p>
-            </div>
-        </main>
-    </body>
+/* ---------- верхняя панель ---------- */
+.top{
+  position:sticky;top:0;z-index:20;display:flex;align-items:center;gap:10px;
+  padding:calc(10px + env(safe-area-inset-top)) 14px 10px;
+  background:rgba(5,4,10,.78);backdrop-filter:blur(10px);-webkit-backdrop-filter:blur(10px);
+  border-bottom:1px solid rgba(255,255,255,.07);
+}
+.top h1{
+  margin:0;flex:1;font:400 19px 'Russo One',sans-serif;letter-spacing:.5px;
+  background:linear-gradient(90deg,#19f0ff,#ff2bd6 55%,#ffb35c);
+  -webkit-background-clip:text;background-clip:text;color:transparent;
+}
+.sync{
+  font-size:12px;padding:6px 11px;border-radius:99px;border:1px solid currentColor;
+  background:transparent;cursor:pointer;white-space:nowrap;
+}
+.sync[data-state=ok]{color:#5ef2a0}
+.sync[data-state=saving]{color:#ffd27a}
+.sync[data-state=err]{color:#ff6b7a}
+.sync[data-state=off]{color:#9a97ad}
+.iconbtn{
+  width:36px;height:36px;border-radius:12px;border:1px solid rgba(255,255,255,.15);
+  background:rgba(255,255,255,.05);cursor:pointer;font-size:17px;line-height:1;
+}
+
+main{display:grid;gap:18px;padding:16px 14px;max-width:980px;margin:0 auto}
+@media(min-width:760px){main{grid-template-columns:1fr 1fr;align-items:start}}
+
+/* ---------- дом ---------- */
+.house{position:relative;border-radius:20px;overflow:hidden;transition:transform .25s,box-shadow .25s,outline-color .2s}
+.scene{position:relative;height:150px;overflow:hidden}
+.scene svg,.scene canvas{position:absolute;inset:0;width:100%;height:100%;display:block}
+.banner{
+  position:absolute;left:0;right:0;bottom:0;padding:28px 14px 10px;
+  display:flex;align-items:flex-end;justify-content:space-between;gap:8px;
+}
+.banner h2{margin:0;font-size:25px;line-height:1}
+.banner small{display:block;font-size:11px;letter-spacing:3px;margin-top:5px}
+.count{font-size:12px;padding:4px 11px;border-radius:99px;white-space:nowrap}
+
+.grid{display:grid;grid-template-columns:repeat(auto-fill,minmax(96px,1fr));gap:12px 10px;padding:16px 14px 12px;min-height:130px}
+.empty{grid-column:1/-1;display:grid;place-items:center;text-align:center;opacity:.55;font-size:13px;padding:22px 10px}
+
+.card{
+  position:relative;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:6px;
+  padding:12px 6px 10px;min-height:98px;border-radius:14px;cursor:grab;
+  user-select:none;-webkit-user-select:none;-webkit-touch-callout:none;
+  transition:transform .15s,box-shadow .2s,opacity .15s;
+}
+.card:active{transform:scale(.97)}
+.card .emoji{font-size:30px;line-height:1;filter:drop-shadow(0 2px 6px rgba(0,0,0,.5))}
+.card .name{
+  font-size:12.5px;text-align:center;line-height:1.2;
+  display:-webkit-box;-webkit-line-clamp:2;-webkit-box-orient:vertical;overflow:hidden;word-break:break-word;
+}
+.card .tag{position:absolute;top:-8px;right:-4px;font-size:10px;padding:2px 8px;border-radius:99px;display:none;white-space:nowrap}
+.card.travel .tag{display:block}
+.card.dragging{opacity:.22}
+.card.land{animation:land .5s cubic-bezier(.2,1.4,.4,1)}
+@keyframes land{0%{transform:scale(.5) translateY(-18px);opacity:0}60%{transform:scale(1.1)}100%{transform:none;opacity:1}}
+
+.ghost{position:fixed;left:0;top:0;z-index:100;pointer-events:none;will-change:transform;filter:drop-shadow(0 16px 18px rgba(0,0,0,.65))}
+
+.add{
+  display:block;width:calc(100% - 28px);margin:0 14px 14px;padding:12px;border-radius:14px;
+  background:transparent;cursor:pointer;font-size:14px;
+}
+
+body.is-dragging{user-select:none;-webkit-user-select:none}
+body.is-dragging .house:not(.drop-target){outline:2px dashed rgba(255,255,255,.13);outline-offset:-6px}
+.house.drop-target{transform:scale(1.015)}
+.house.flash::after{content:'';position:absolute;inset:0;pointer-events:none;animation:flash .9s ease-out forwards}
+@keyframes flash{from{opacity:1}to{opacity:0}}
+
+/* ---------- её дом: неон-нуар ---------- */
+.her{--c1:#19f0ff;--c2:#ff2bd6}
+.house.her{
+  background:linear-gradient(180deg,#0e0a20,#08060f);border:1px solid rgba(25,240,255,.35);
+  box-shadow:0 0 0 1px rgba(255,43,214,.15),0 0 28px rgba(255,43,214,.14),inset 0 0 40px rgba(25,240,255,.04);
+}
+.house.her.drop-target{box-shadow:0 0 0 2px var(--c1),0 0 44px rgba(25,240,255,.55)}
+.house.her.flash::after{background:radial-gradient(60% 60% at 50% 40%,rgba(255,43,214,.5),transparent 70%)}
+.her .banner{background:linear-gradient(180deg,transparent,rgba(8,6,15,.93))}
+.her .banner h2{font-family:'Russo One',sans-serif;font-weight:400;color:#fff;text-shadow:0 0 6px var(--c2),0 0 18px var(--c2)}
+.her .banner small{color:var(--c1);text-shadow:0 0 8px var(--c1);font-family:'Exo 2',sans-serif}
+.her .count{color:var(--c1);border:1px solid rgba(25,240,255,.5);background:rgba(25,240,255,.08)}
+.her .card{
+  font-family:'Exo 2',sans-serif;
+  background:linear-gradient(160deg,rgba(25,240,255,.09),rgba(255,43,214,.07)),#0f0b22;
+  border:1px solid rgba(25,240,255,.4);
+  box-shadow:0 0 12px rgba(25,240,255,.12),inset 0 0 14px rgba(255,43,214,.06);
+}
+.her .card .name{color:#e8fbff;font-weight:600}
+.her .card.travel{border-color:var(--c2);animation:pulseHer 1.4s ease-in-out infinite}
+@keyframes pulseHer{0%,100%{box-shadow:0 0 10px rgba(255,43,214,.4)}50%{box-shadow:0 0 24px rgba(255,43,214,.85)}}
+.her .tag{background:var(--c2);color:#fff;box-shadow:0 0 10px var(--c2);font-weight:600}
+.her .add{border:1px dashed rgba(25,240,255,.5);color:var(--c1)}
+.her .add:active{background:rgba(25,240,255,.1)}
+
+/* ---------- его дом: скандинавский чертог ---------- */
+.his{--c1:#d9b36a;--c2:#ff8a3d}
+.house.his{
+  background:repeating-linear-gradient(92deg,rgba(255,255,255,.012) 0 3px,transparent 3px 9px),linear-gradient(180deg,#17110c,#0c0907);
+  border:2px solid #5b4326;
+  box-shadow:inset 0 0 0 1px #2c1f10,inset 0 0 40px rgba(0,0,0,.6),0 6px 24px rgba(0,0,0,.5);
+}
+.house.his.drop-target{box-shadow:0 0 0 2px var(--c2),0 0 44px rgba(255,138,61,.5),inset 0 0 40px rgba(0,0,0,.6)}
+.house.his.flash::after{background:radial-gradient(60% 60% at 50% 40%,rgba(255,138,61,.55),transparent 70%)}
+.his .banner{background:linear-gradient(180deg,transparent,rgba(12,9,7,.95));font-family:'Philosopher',serif}
+.his .banner h2{font-family:'Philosopher',serif;font-weight:700;color:#f0d9a6;text-shadow:0 2px 0 #000,0 0 14px rgba(255,138,61,.35)}
+.his .banner small{color:#a98a54;letter-spacing:4px}
+.his .count{color:#f0d9a6;border:1px solid #6b4f2b;background:rgba(0,0,0,.35);font-family:'Philosopher',serif}
+.his .card{
+  font-family:'Philosopher',serif;
+  background:repeating-linear-gradient(0deg,rgba(0,0,0,.14) 0 2px,transparent 2px 7px),linear-gradient(160deg,#3a2818,#241811);
+  border:1px solid #7a5a30;
+  box-shadow:inset 0 1px 0 rgba(255,220,150,.15),inset 0 0 12px rgba(0,0,0,.5),0 3px 0 #0d0905;
+}
+.his .card::before,.his .card::after{
+  content:'';position:absolute;top:5px;width:5px;height:5px;border-radius:50%;
+  background:#b8924f;box-shadow:inset 0 0 2px #000;
+}
+.his .card::before{left:5px}
+.his .card::after{right:5px}
+.his .card .name{color:#f3e2bd;font-weight:700;font-size:13px}
+.his .card.travel{border-color:var(--c2);animation:pulseHis 1.4s ease-in-out infinite}
+@keyframes pulseHis{0%,100%{box-shadow:0 0 8px rgba(255,138,61,.35),0 3px 0 #0d0905}50%{box-shadow:0 0 24px rgba(255,138,61,.85),0 3px 0 #0d0905}}
+.his .tag{background:linear-gradient(#ff9a4d,#d9531e);color:#1a0d05;font-weight:700;z-index:2}
+.his .add{border:2px dashed #6b4f2b;color:#e5c88a;font-family:'Philosopher',serif;font-weight:700}
+.his .add:active{background:rgba(255,138,61,.1)}
+
+/* ---------- анимации сцен ---------- */
+.flick{animation:flick 5s infinite}
+@keyframes flick{0%,18%,22%,60%,64%,100%{opacity:1}20%,62%{opacity:.35}}
+.wf{animation:wf 3.5s infinite}
+@keyframes wf{0%,100%{opacity:1}45%{opacity:1}50%{opacity:.15}55%{opacity:1}}
+.fire{animation:fire 1.6s ease-in-out infinite alternate}
+@keyframes fire{from{opacity:.7}to{opacity:1}}
+.aurora{animation:drift 7s ease-in-out infinite alternate}
+.aurora.a2{animation-duration:9s;animation-direction:alternate-reverse}
+@keyframes drift{from{transform:translateX(-18px)}to{transform:translateX(18px)}}
+.star{animation:tw 3s ease-in-out infinite}
+@keyframes tw{0%,100%{opacity:.9}50%{opacity:.2}}
+.smoke{fill:#b8c4cc;opacity:0;transform-box:fill-box;transform-origin:center;animation:smoke 4.5s ease-out infinite}
+@keyframes smoke{0%{transform:translate(0,0) scale(.5);opacity:0}15%{opacity:.5}100%{transform:translate(16px,-48px) scale(2.3);opacity:0}}
+
+/* ---------- нижняя панель «Выехать» ---------- */
+.bar{
+  position:fixed;left:0;right:0;bottom:0;z-index:30;display:flex;flex-direction:column;gap:8px;
+  padding:26px 14px calc(12px + env(safe-area-inset-bottom));
+  background:linear-gradient(180deg,transparent,rgba(5,4,10,.94) 38%);
+  transform:translateY(130%);transition:transform .35s cubic-bezier(.2,1.2,.3,1);
+}
+.bar.show{transform:none}
+.bar-info{font-size:12.5px;text-align:center;opacity:.9}
+.bar-row{display:flex;gap:10px}
+.go{
+  flex:1;padding:15px;border:0;border-radius:14px;cursor:pointer;
+  font:400 18px 'Russo One',sans-serif;color:#14060f;letter-spacing:.3px;
+  background:linear-gradient(90deg,#ff2bd6,#ff8a3d);
+  box-shadow:0 0 24px rgba(255,43,214,.5),0 0 40px rgba(255,138,61,.3);
+  animation:goPulse 1.8s ease-in-out infinite;
+}
+.go:disabled{opacity:.6;animation:none}
+@keyframes goPulse{0%,100%{transform:scale(1)}50%{transform:scale(1.025)}}
+.cancel{
+  padding:15px 18px;border-radius:14px;cursor:pointer;
+  border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);
+}
+
+.spark{position:fixed;z-index:200;width:8px;height:8px;border-radius:50%;pointer-events:none}
+
+.toast{
+  position:fixed;left:50%;bottom:calc(24px + env(safe-area-inset-bottom));z-index:60;
+  transform:translate(-50%,20px);opacity:0;pointer-events:none;
+  max-width:min(420px,calc(100vw - 28px));padding:12px 16px;border-radius:14px;text-align:center;font-size:14px;
+  background:#15112a;border:1px solid rgba(25,240,255,.45);box-shadow:0 8px 30px rgba(0,0,0,.6);
+  transition:opacity .25s,transform .25s;
+}
+body.has-bar .toast{bottom:calc(140px + env(safe-area-inset-bottom))}
+.toast.show{opacity:1;transform:translate(-50%,0)}
+.toast.warn{border-color:rgba(255,138,61,.7)}
+
+/* ---------- диалоги ---------- */
+dialog.dlg{
+  border:0;border-radius:20px;padding:0;width:calc(100% - 24px);max-width:420px;color:#eee;background:#0d0a18;
+  font-family:'Exo 2',system-ui,sans-serif;
+}
+dialog.dlg::backdrop{background:rgba(3,2,8,.74);backdrop-filter:blur(4px);-webkit-backdrop-filter:blur(4px)}
+dialog.dlg form{padding:18px;display:grid;gap:12px}
+dialog.dlg.her{border:1px solid rgba(25,240,255,.5);box-shadow:0 0 34px rgba(255,43,214,.3);background:#0d0a20}
+dialog.dlg.his{border:2px solid #7a5a30;background:#1b130d;font-family:'Philosopher',serif;box-shadow:0 0 34px rgba(255,138,61,.2)}
+dialog.dlg.setup{border:1px solid rgba(255,255,255,.18);--c1:#19f0ff;--c2:#ff2bd6}
+dialog h3{margin:0;font-size:19px}
+dialog .hint{margin:0;font-size:13px;opacity:.75}
+dialog label{display:grid;gap:6px;font-size:13px;opacity:.95}
+dialog input{
+  width:100%;padding:12px;border-radius:12px;border:1px solid rgba(255,255,255,.2);
+  background:rgba(255,255,255,.06);color:#fff;font:inherit;font-size:16px;
+}
+dialog input:focus{outline:2px solid var(--c1,#19f0ff);outline-offset:1px}
+.msg{margin:0;font-size:13px;min-height:1em;color:#ff9aa5}
+.msg.ok{color:#5ef2a0}
+.erow{display:grid;grid-template-columns:64px 1fr;gap:10px}
+.erow .emoji-in{text-align:center;font-size:26px;padding:8px 4px}
+.palette{display:grid;grid-template-columns:repeat(8,1fr);gap:4px}
+.palette button{aspect-ratio:1;border:0;border-radius:10px;background:rgba(255,255,255,.05);font-size:20px;cursor:pointer;padding:0}
+.palette button:active{background:rgba(255,255,255,.2)}
+.row{display:flex;gap:8px;align-items:center}
+.row .sp{flex:1}
+.btn{padding:12px 16px;border-radius:12px;border:1px solid rgba(255,255,255,.22);background:rgba(255,255,255,.06);cursor:pointer}
+.btn.primary{border:0;font-weight:700;color:#10050f;background:linear-gradient(90deg,var(--c1,#19f0ff),var(--c2,#ff2bd6))}
+.btn.danger{color:#ff6b7a;border-color:rgba(255,107,122,.5)}
+
+@media (prefers-reduced-motion:reduce){
+  *,*::before,*::after{animation-duration:.01ms!important;animation-iteration-count:1!important;transition-duration:.01ms!important}
+}
+</style>
+</head>
+<body>
+
+<header class="top">
+  <h1>Где мои вещи?</h1>
+  <button id="sync" class="sync" data-state="off" type="button">не подключено</button>
+  <button id="gear" class="iconbtn" type="button" aria-label="Настройки">⚙️</button>
+</header>
+
+<main id="app">
+  <!-- Её дом -->
+  <section class="house her" data-house="her" aria-label="Её дом">
+    <div class="scene">
+      <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyHer" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#0b0620"/><stop offset=".62" stop-color="#2a0f4a"/><stop offset="1" stop-color="#6a1b6e"/>
+          </linearGradient>
+          <filter id="glowHer" x="-30%" y="-30%" width="160%" height="160%">
+            <feGaussianBlur stdDeviation="2.2" result="b"/>
+            <feMerge><feMergeNode in="b"/><feMergeNode in="SourceGraphic"/></feMerge>
+          </filter>
+        </defs>
+        <rect width="400" height="150" fill="url(#skyHer)"/>
+        <circle cx="70" cy="34" r="22" fill="#ff2bd6" opacity=".14"/>
+        <circle cx="70" cy="34" r="11" fill="#ffb3f0" opacity=".28"/>
+        <g id="farHer"></g>
+        <g id="nearHer"></g>
+        <rect y="132" width="400" height="18" fill="#07040f"/>
+        <rect y="132" width="400" height="1.5" fill="#19f0ff" opacity=".45"/>
+        <ellipse cx="300" cy="136" rx="62" ry="6" fill="#ff2bd6" opacity=".25"/>
+        <g filter="url(#glowHer)" fill="none" stroke-width="3" stroke-linecap="round" stroke-linejoin="round">
+          <path class="flick" d="M258 108 L300 74 L342 108" stroke="#ff2bd6"/>
+          <path d="M266 100 V132 H334 V100" stroke="#19f0ff"/>
+          <path d="M292 132 V112 H308 V132" stroke="#ff2bd6"/>
+          <rect x="272" y="108" width="14" height="12" stroke="#19f0ff"/>
+          <rect x="314" y="108" width="14" height="12" stroke="#19f0ff"/>
+        </g>
+      </svg>
+      <canvas id="cv-her"></canvas>
+      <div class="banner">
+        <div><h2>Её дом</h2><small>NEON NOIR</small></div>
+        <span class="count" id="count-her"></span>
+      </div>
+    </div>
+    <div class="grid" id="grid-her"></div>
+    <button class="add" data-house="her" type="button">＋ Новая вещь</button>
+  </section>
+
+  <!-- Его дом -->
+  <section class="house his" data-house="his" aria-label="Его дом">
+    <div class="scene">
+      <svg viewBox="0 0 400 150" preserveAspectRatio="xMidYMax slice" aria-hidden="true">
+        <defs>
+          <linearGradient id="skyHis" x1="0" y1="0" x2="0" y2="1">
+            <stop offset="0" stop-color="#050a18"/><stop offset=".7" stop-color="#0d2434"/><stop offset="1" stop-color="#1b3a46"/>
+          </linearGradient>
+          <filter id="blurHis" x="-30%" y="-100%" width="160%" height="300%"><feGaussianBlur stdDeviation="9"/></filter>
+        </defs>
+        <rect width="400" height="150" fill="url(#skyHis)"/>
+        <g id="starsHis"></g>
+        <ellipse class="aurora" cx="130" cy="34" rx="150" ry="20" fill="#3dffb0" opacity=".24" filter="url(#blurHis)"/>
+        <ellipse class="aurora a2" cx="250" cy="44" rx="140" ry="16" fill="#8a5cff" opacity=".24" filter="url(#blurHis)"/>
+        <path d="M0 110 L50 70 L90 100 L140 60 L190 105 L240 75 L300 110 L350 80 L400 105 V150 H0Z" fill="#12202c"/>
+        <path d="M0 125 L60 95 L120 120 L190 90 L260 122 L330 100 L400 125 V150 H0Z" fill="#0a131a"/>
+        <g fill="#07110f">
+          <polygon points="18,134 28,100 38,134"/><polygon points="30,134 42,92 54,134"/><polygon points="48,134 57,106 66,134"/>
+          <polygon points="356,134 366,102 376,134"/><polygon points="372,134 384,94 396,134"/>
+        </g>
+        <path d="M0 134 Q100 126 200 133 T400 130 V150 H0Z" fill="#7f98a8" opacity=".85"/>
+        <ellipse class="fire" cx="300" cy="136" rx="50" ry="7" fill="#ff8a3d" opacity=".28"/>
+        <!-- длинный дом -->
+        <rect x="262" y="104" width="76" height="30" fill="#2b1c10"/>
+        <g stroke="#1b110a" stroke-width="1"><path d="M262 112H338M262 120H338M262 128H338"/></g>
+        <polygon points="250,106 300,72 350,106" fill="#1a110a" stroke="#3b2814" stroke-width="2"/>
+        <polyline points="250,106 300,72 350,106" fill="none" stroke="#46622d" stroke-width="3" stroke-linejoin="round"/>
+        <path d="M300 73 l-5 -10 l5 4 l5 -4 z" fill="#c9a15a"/>
+        <rect x="292" y="114" width="16" height="20" rx="2" fill="#ff9a3d" class="fire"/>
+        <circle cx="276" cy="118" r="4.5" fill="#ffb35c" class="fire"/>
+        <circle cx="324" cy="118" r="4.5" fill="#ffb35c" class="fire"/>
+        <rect x="322" y="76" width="8" height="15" fill="#1a110a"/>
+        <circle class="smoke" cx="326" cy="74" r="4"/>
+        <circle class="smoke" cx="326" cy="74" r="4" style="animation-delay:1.5s"/>
+        <circle class="smoke" cx="326" cy="74" r="4" style="animation-delay:3s"/>
+        <text x="20" y="22" font-size="11" fill="#d9b36a" opacity=".55" letter-spacing="3">ᚠᚢᚦᚨᚱᚲ</text>
+      </svg>
+      <canvas id="cv-his"></canvas>
+      <div class="banner">
+        <div><h2>Его дом</h2><small>ᛗᛁᛞᚷᚨᚱᛞ · ЧЕРТОГ</small></div>
+        <span class="count" id="count-his"></span>
+      </div>
+    </div>
+    <div class="grid" id="grid-his"></div>
+    <button class="add" data-house="his" type="button">＋ Новая вещь</button>
+  </section>
+</main>
+
+<div class="bar" id="bar" aria-live="polite">
+  <div class="bar-info" id="barInfo"></div>
+  <div class="bar-row">
+    <button class="cancel" id="btnCancel" type="button">Отмена</button>
+    <button class="go" id="btnGo" type="button">🚗 Выехать</button>
+  </div>
+</div>
+
+<div class="toast" id="toast" role="status"></div>
+
+<dialog id="itemDlg" class="dlg">
+  <form id="itemForm" autocomplete="off">
+    <h3 id="itemTitle">Новая вещь</h3>
+    <div class="erow">
+      <input id="itemEmoji" class="emoji-in" maxlength="12" aria-label="Эмодзи" placeholder="📦">
+      <input id="itemName" placeholder="Название" maxlength="40" required>
+    </div>
+    <div class="palette" id="palette"></div>
+    <div class="row">
+      <button type="button" class="btn danger" id="itemDel" hidden>Удалить</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="itemCancel">Отмена</button>
+      <button class="btn primary" type="submit">Сохранить</button>
+    </div>
+  </form>
+</dialog>
+
+<dialog id="setupDlg" class="dlg setup">
+  <form id="setupForm" autocomplete="off">
+    <h3>Подключение к хранилищу</h3>
+    <p class="hint">Данные лежат в приватном репозитории GitHub в файле data.json. Токен хранится только в этом браузере.</p>
+    <label>Репозиторий с данными
+      <input id="cfgRepo" placeholder="ник/things-data" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </label>
+    <label>Токен доступа (fine-grained)
+      <input id="cfgToken" type="password" placeholder="github_pat_…" autocapitalize="off" autocorrect="off" spellcheck="false">
+    </label>
+    <p class="msg" id="setupMsg"></p>
+    <div class="row">
+      <button type="button" class="btn danger" id="cfgReset">Отключить</button>
+      <span class="sp"></span>
+      <button type="button" class="btn" id="cfgClose">Закрыть</button>
+      <button class="btn primary" type="submit">Подключить</button>
+    </div>
+  </form>
+</dialog>
+
+<script>
+'use strict';
+/* =====================================================================
+   Где мои вещи? — два домика, перетаскивание, хранение в GitHub (data.json)
+   ===================================================================== */
+const $  = (s, r = document) => r.querySelector(s);
+const $$ = (s, r = document) => [...r.querySelectorAll(s)];
+const clamp = (v, a, b) => Math.max(a, Math.min(b, v));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({'&':'&amp;','<':'&lt;','>':'&gt;','"':'&quot;',"'":'&#39;'}[c]));
+const plural = (n, f) => { const a = Math.abs(n) % 100, b = a % 10; return a > 10 && a < 20 ? f[2] : b > 1 && b < 5 ? f[1] : b === 1 ? f[0] : f[2]; };
+const uid = () => (crypto.randomUUID ? crypto.randomUUID().slice(0, 8) : Math.random().toString(36).slice(2, 10));
+const HOUSE_NAME = { her: 'Её дом', his: 'Его дом' };
+
+const LS = {
+  get(k, d) { try { const v = localStorage.getItem(k); return v ? JSON.parse(v) : d; } catch { return d; } },
+  set(k, v) { try { localStorage.setItem(k, JSON.stringify(v)); } catch {} },
+  del(k)    { try { localStorage.removeItem(k); } catch {} }
+};
+
+const DEFAULT_ITEMS = [
+  ['laptop','💻','Ноут'], ['laptop-charger','🔌','Зарядка от ноута'], ['phone-charger','🔋','Зарядка от телефона'],
+  ['tablet','🎨','Графический планшет'], ['notebook','📓','Тетрадь по сопромату'], ['nail-polish','💅','Лак для ногтей'],
+  ['backpack','🎒','Рюкзак'], ['bag','👜','Сумка'], ['vape-juice','🧪','Жижа'],
+  ['mouse','🖱️','Мышка'], ['mousepad','🟦','Коврик для мыши']
+];
+const defaultItems = () => DEFAULT_ITEMS.map(([id, emoji, name]) => ({ id, emoji, name, location: 'her' }));
+
+const EMOJIS = ['💻','🔌','🔋','🎨','📓','💅','🎒','👜','🧪','🖱️','🎧','📱','⌚','👓','🔑','💳',
+  '👕','👖','🧦','👟','🧥','🧴','💊','📚','✏️','🖊️','📎','🎮','🕹️','📷','🔦','☂️',
+  '🧣','🧤','🎲','🧸','🍵','☕','🍫','🎁','🧷','🛁','🧼','📦','🩴','🕶️','🧢','💄'];
+
+/* ---------- base64 для юникода ---------- */
+const b64e = s => { const b = new TextEncoder().encode(s); let bin = ''; b.forEach(c => bin += String.fromCharCode(c)); return btoa(bin); };
+const b64d = s => { const bin = atob(s.replace(/\s/g, '')); return new TextDecoder().decode(Uint8Array.from(bin, c => c.charCodeAt(0))); };
+
+/* =====================================================================
+   GitHub API
+   ===================================================================== */
+class GhError extends Error { constructor(status, msg, kind) { super(msg); this.status = status; this.kind = kind; } }
+let cfg = LS.get('wm.cfg', null);
+
+const gh = {
+  headers() { return { 'Authorization': 'Bearer ' + cfg.token, 'Accept': 'application/vnd.github+json', 'X-GitHub-Api-Version': '2022-11-28' }; },
+  url(p = '') { return `https://api.github.com/repos/${cfg.repo}${p}`; },
+  async call(url, opts = {}) {
+    try { return await fetch(url, { cache: 'no-store', ...opts, headers: { ...this.headers(), ...(opts.headers || {}) } }); }
+    catch { throw new GhError(0, 'Нет связи', 'net'); }
+  },
+  fail(r) {
+    if (r.status === 401) return new GhError(401, 'Токен не подходит или истёк', 'auth');
+    if (r.status === 403) return new GhError(403, 'GitHub отказал в доступе: проверь права токена (Contents: Read and write) или лимиты', 'auth');
+    return new GhError(r.status, 'GitHub ответил ' + r.status, 'http');
+  },
+  async repoCheck() {
+    const r = await this.call(this.url());
+    if (r.status === 404) throw new GhError(404, 'Репозиторий не найден, либо у токена нет к нему доступа', 'repo');
+    if (!r.ok) throw this.fail(r);
+    return r.json();
+  },
+  async read() {
+    const r = await this.call(this.url('/contents/data.json?ts=' + Date.now()));
+    if (r.status === 404) { await this.repoCheck(); return { data: { items: defaultItems(), updated: null }, sha: null }; }
+    if (!r.ok) throw this.fail(r);
+    const j = await r.json();
+    let data;
+    try { data = JSON.parse(b64d(j.content)); } catch { throw new GhError(0, 'data.json повреждён: его не получилось прочитать', 'data'); }
+    return { data, sha: j.sha };
+  },
+  async write(data, sha, message) {
+    const body = { message, content: b64e(JSON.stringify(data, null, 2) + '\n') };
+    if (sha) body.sha = sha;
+    const r = await this.call(this.url('/contents/data.json'), { method: 'PUT', body: JSON.stringify(body), headers: { 'Content-Type': 'application/json' } });
+    if (r.status === 409 || r.status === 422) throw new GhError(r.status, 'Данные успели измениться', 'conflict');
+    if (!r.ok) throw this.fail(r);
+    return (await r.json()).content.sha;
+  }
+};
+
+/* =====================================================================
+   Состояние
+   ===================================================================== */
+const cached = LS.get('wm.cache', null);
+let state = cached && cached.data ? cached : { data: null, sha: null };
+let pending = LS.get('wm.pending', {});   // id -> куда едет (пока не сохранено)
+let inflight = 0;                         // сколько записей сейчас в пути
+let drag = null, press = null;
+
+const normalize = d => {
+  const items = Array.isArray(d && d.items) ? d.items : [];
+  return {
+    updated: (d && d.updated) || null,
+    items: items.filter(i => i && i.id && i.name).map(i => ({
+      id: String(i.id), name: String(i.name), emoji: String(i.emoji || '📦'), location: i.location === 'his' ? 'his' : 'her'
+    }))
+  };
+};
+const adopt = (data, sha) => { state = { data: normalize(data), sha }; LS.set('wm.cache', state); };
+const loc = i => pending[i.id] || i.location;
+const savePending = () => LS.set('wm.pending', pending);
+const prunePending = () => {
+  const items = state.data ? state.data.items : [];
+  for (const id of Object.keys(pending)) {
+    const it = items.find(i => i.id === id);
+    if (!it || it.location === pending[id]) delete pending[id];
+  }
+  savePending();
+};
+
+/* =====================================================================
+   Отрисовка
+   ===================================================================== */
+function cardHTML(i) {
+  const travel = pending[i.id] ? ' travel' : '';
+  return `<div class="card${travel}" data-id="${esc(i.id)}"><span class="tag">🚗 едет</span><div class="emoji">${esc(i.emoji)}</div><div class="name">${esc(i.name)}</div></div>`;
+}
+
+function render(o = {}) {
+  if (state.data) prunePending();
+  const items = state.data ? state.data.items : [];
+  for (const h of ['her', 'his']) {
+    const list = items.filter(i => loc(i) === h);
+    $('#grid-' + h).innerHTML = list.map(cardHTML).join('') ||
+      `<div class="empty">${state.data ? 'Тут пусто.<br>Перетащи сюда вещи' : 'Подключи хранилище в ⚙️,<br>чтобы увидеть вещи'}</div>`;
+    $('#count-' + h).textContent = state.data ? `${list.length} ${plural(list.length, ['вещь', 'вещи', 'вещей'])}` : '';
+  }
+  renderBar();
+  if (o.landed) {
+    const el = $(`.card[data-id="${CSS.escape(o.landed)}"]`);
+    if (el) el.classList.add('land');
+  }
+  if (o.flash) flashHouse(o.flash);
+}
+
+function flashHouse(h) {
+  const el = $(`.house[data-house="${h}"]`);
+  if (!el) return;
+  el.classList.remove('flash'); void el.offsetWidth; el.classList.add('flash');
+  setTimeout(() => el.classList.remove('flash'), 950);
+}
+
+function renderBar() {
+  const ids = Object.keys(pending);
+  const n = ids.length;
+  $('#bar').classList.toggle('show', n > 0);
+  document.body.classList.toggle('has-bar', n > 0);
+  if (!n) return;
+  const to = { her: 0, his: 0 };
+  ids.forEach(id => to[pending[id]]++);
+  const parts = ['her', 'his'].filter(h => to[h]).map(h => `в «${HOUSE_NAME[h]}»: ${to[h]}`);
+  $('#barInfo').textContent = 'Едет ' + parts.join(' · ');
+  $('#btnGo').textContent = `🚗 Выехать (${n})`;
+}
+
+function setSync(s) {
+  const el = $('#sync');
+  el.dataset.state = s;
+  el.textContent = { ok: '✓ синхронизировано', saving: '⟳ сохраняю…', err: '⚠ нет связи', off: 'не подключено' }[s];
+}
+
+let toastTimer;
+function toast(msg, kind) {
+  const t = $('#toast');
+  t.textContent = msg;
+  t.className = 'toast show' + (kind === 'warn' ? ' warn' : '');
+  clearTimeout(toastTimer);
+  toastTimer = setTimeout(() => t.classList.remove('show'), kind === 'warn' ? 6500 : 3200);
+}
+
+/* =====================================================================
+   Синхронизация
+   ===================================================================== */
+function handleErr(e) {
+  console.error(e);
+  setSync('err');
+  if (e.kind === 'net') { toast('Нет связи — показываю последнее сохранённое', 'warn'); return; }
+  if (e.kind === 'auth' || e.kind === 'repo') { openSetup(e.message); return; }
+  toast(e.message || 'Что-то пошло не так', 'warn');
+}
+
+async function refresh() {
+  if (!cfg || inflight || drag) return;
+  setSync('saving');
+  try {
+    let { data, sha } = await gh.read();
+    if (!sha) sha = await gh.write(data, null, 'Первые вещи');   // создаём data.json при первом запуске
+    adopt(data, sha);
+    setSync('ok');
+    render();
+  } catch (e) { handleErr(e); }
+}
+
+// читаем свежие данные, применяем правку, пишем; при гонке повторяем
+async function mutate(fn, msg) {
+  for (let attempt = 0; attempt < 3; attempt++) {
+    const { data, sha } = await gh.read();
+    data.items = normalize(data).items;
+    fn(data);
+    data.updated = new Date().toISOString();
+    try {
+      const ns = await gh.write(data, sha, msg);
+      adopt(data, ns);
+      return;
+    } catch (e) { if (e.kind !== 'conflict') throw e; }
+  }
+  throw new GhError(409, 'Не получилось сохранить: данные меняются слишком часто', 'conflict');
+}
+
+async function change(fn, msg, o = {}) {
+  if (!cfg || !state.data) { toast('Сначала подключи хранилище в ⚙️', 'warn'); return; }
+  fn(state.data);                 // сразу показываем результат
+  render(o);
+  inflight++; setSync('saving');
+  try { await mutate(fn, msg); setSync('ok'); render(); }
+  catch (e) { handleErr(e); inflight--; await refresh(); return; }
+  inflight--;
+}
+
+async function depart() {
+  const ids = Object.keys(pending);
+  if (!ids.length || inflight || !cfg) return;
+  const goBtn = $('#btnGo');
+  goBtn.disabled = true; inflight++; setSync('saving');
+  try {
+    const { data, sha } = await gh.read();
+    const fresh = normalize(data);
+    // если за это время кто-то уже двигал те же вещи — не затираем молча
+    const stale = ids.filter(id => {
+      const srv = fresh.items.find(i => i.id === id);
+      const mine = state.data.items.find(i => i.id === id);
+      return !srv || (mine && srv.location !== mine.location);
+    });
+    if (stale.length) {
+      adopt(data, sha);
+      inflight--; goBtn.disabled = false;
+      render();
+      setSync('ok');
+      toast('Пока ты собиралась, расклад изменился на другом телефоне. Проверь вещи и нажми «Выехать» ещё раз.', 'warn');
+      return;
+    }
+    const targets = new Set(Object.values(pending));
+    fresh.items.forEach(i => { if (pending[i.id]) i.location = pending[i.id]; });
+    fresh.updated = new Date().toISOString();
+    const ns = await gh.write(fresh, sha, `Переезд: ${ids.length} ${plural(ids.length, ['вещь', 'вещи', 'вещей'])}`);
+    const r = goBtn.getBoundingClientRect();
+    adopt(fresh, ns);
+    pending = {}; savePending();
+    inflight--; goBtn.disabled = false;
+    setSync('ok');
+    render();
+    targets.forEach(flashHouse);
+    burst(r.left + r.width / 2, Math.min(r.top, innerHeight - 40));
+    toast('Вещи заселились в новом доме ✨');
+    navigator.vibrate && navigator.vibrate([20, 40, 30]);
+  } catch (e) {
+    inflight--; goBtn.disabled = false;
+    if (e.kind === 'conflict') {
+      await refresh();
+      toast('Данные обновились на другом телефоне. Проверь расклад и нажми «Выехать» ещё раз.', 'warn');
+    } else handleErr(e);
+  }
+}
+
+function burst(x, y) {
+  if (matchMedia('(prefers-reduced-motion: reduce)').matches) return;
+  const colors = ['#ff2bd6', '#19f0ff', '#ff8a3d', '#ffd27a', '#ffffff'];
+  for (let i = 0; i < 30; i++) {
+    const s = document.createElement('i');
+    const c = colors[i % colors.length];
+    s.className = 'spark';
+    s.style.cssText = `left:${x}px;top:${y}px;background:${c};box-shadow:0 0 8px ${c}`;
+    document.body.appendChild(s);
+    const a = Math.random() * Math.PI * 2, d = 60 + Math.random() * 120;
+    s.animate([
+      { transform: 'translate(-50%,-50%) scale(1)', opacity: 1 },
+      { transform: `translate(calc(-50% + ${Math.cos(a) * d}px),calc(-50% + ${Math.sin(a) * d - 40}px)) scale(0)`, opacity: 0 }
+    ], { duration: 650 + Math.random() * 450, easing: 'cubic-bezier(.2,.8,.3,1)' }).onfinish = () => s.remove();
+  }
+}
+
+/* =====================================================================
+   Перетаскивание (pointer events: работает и пальцем, и мышью)
+   ===================================================================== */
+function stage(id, target) {
+  const it = state.data.items.find(i => i.id === id);
+  if (!it) return;
+  if (it.location === target) delete pending[id]; else pending[id] = target;
+  savePending();
+  render({ landed: id, flash: target });
+  navigator.vibrate && navigator.vibrate(18);
+}
+
+$('#app').addEventListener('pointerdown', e => {
+  const card = e.target.closest('.card');
+  if (!card || (e.pointerType === 'mouse' && e.button !== 0) || !state.data) return;
+  press = { id: card.dataset.id, el: card, x: e.clientX, y: e.clientY, lastX: e.clientX, lastY: e.clientY, pid: e.pointerId, type: e.pointerType, t: null };
+  if (e.pointerType !== 'mouse') press.t = setTimeout(startDrag, 260);   // на телефоне — долгое нажатие
+});
+
+window.addEventListener('pointermove', e => {
+  if (drag) { moveDrag(e); return; }
+  if (!press || e.pointerId !== press.pid) return;
+  press.lastX = e.clientX; press.lastY = e.clientY;
+  const dist = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+  if (press.type === 'mouse') { if (dist > 5) startDrag(); }
+  else if (dist > 10) { clearTimeout(press.t); press = null; }          // палец поехал — это прокрутка
+});
+
+window.addEventListener('pointerup', e => {
+  if (drag) { finishDrag(true); return; }
+  if (press && e.pointerId === press.pid) {
+    const moved = Math.hypot(e.clientX - press.x, e.clientY - press.y);
+    const id = press.id;
+    clearTimeout(press.t); press = null;
+    if (moved < 10) openItem(id);
+  }
+});
+window.addEventListener('pointercancel', () => {
+  if (drag) finishDrag(false);
+  else if (press) { clearTimeout(press.t); press = null; }
+});
+document.addEventListener('touchmove', e => { if (drag && e.cancelable) e.preventDefault(); }, { passive: false });
+document.addEventListener('contextmenu', e => { if (e.target.closest('.card')) e.preventDefault(); });
+
+function startDrag() {
+  if (!press || drag) return;
+  const it = state.data.items.find(i => i.id === press.id);
+  if (!it) { press = null; return; }
+  const r = press.el.getBoundingClientRect();
+  const origin = loc(it);
+  const ghost = document.createElement('div');
+  ghost.className = 'ghost ' + origin;
+  const c = press.el.cloneNode(true);
+  c.classList.remove('dragging', 'land');
+  c.style.width = r.width + 'px'; c.style.height = r.height + 'px';
+  ghost.appendChild(c);
+  document.body.appendChild(ghost);
+  drag = { id: press.id, el: press.el, ghost, origin, over: null, tilt: 0,
+           offX: press.lastX - r.left, offY: press.lastY - r.top, x: press.lastX, y: press.lastY, raf: 0 };
+  press.el.classList.add('dragging');
+  document.body.classList.add('is-dragging');
+  navigator.vibrate && navigator.vibrate(12);
+  placeGhost();
+  drag.raf = requestAnimationFrame(dragLoop);
+}
+
+function placeGhost() {
+  drag.ghost.style.transform = `translate(${drag.x - drag.offX}px,${drag.y - drag.offY}px) rotate(${drag.tilt}deg) scale(1.1)`;
+}
+
+function moveDrag(e) {
+  drag.tilt = clamp(drag.tilt * 0.6 + (e.clientX - drag.x) * 0.6, -16, 16);
+  drag.x = e.clientX; drag.y = e.clientY;
+  placeGhost();
+  detectOver();
+}
+
+function detectOver() {
+  const t = document.elementFromPoint(drag.x, drag.y);
+  const h = t && t.closest('.house') ? t.closest('.house').dataset.house : null;
+  if (h === drag.over) return;
+  drag.over = h;
+  $$('.house').forEach(n => n.classList.toggle('drop-target', n.dataset.house === h && h !== drag.origin));
+}
+
+function dragLoop() {
+  if (!drag) return;
+  const bottom = innerHeight - (Object.keys(pending).length ? 120 : 70);
+  if (drag.y < 110) scrollBy(0, -(4 + (110 - drag.y) / 6));
+  else if (drag.y > bottom) scrollBy(0, 4 + (drag.y - bottom) / 6);
+  detectOver();
+  drag.raf = requestAnimationFrame(dragLoop);
+}
+
+function finishDrag(drop) {
+  const d = drag;
+  drag = null; press = null;
+  cancelAnimationFrame(d.raf);
+  d.ghost.remove();
+  d.el.classList.remove('dragging');
+  document.body.classList.remove('is-dragging');
+  $$('.house').forEach(n => n.classList.remove('drop-target'));
+  if (drop && d.over && d.over !== d.origin) stage(d.id, d.over);
+}
+
+$('#btnGo').addEventListener('click', depart);
+$('#btnCancel').addEventListener('click', () => { pending = {}; savePending(); render(); });
+
+/* =====================================================================
+   Добавление / правка / удаление вещи
+   ===================================================================== */
+const itemDlg = $('#itemDlg');
+let editing = null;   // { id?, house }
+
+const firstGrapheme = s => {
+  s = s.trim();
+  if (!s) return '';
+  if (window.Intl && Intl.Segmenter) { const it = new Intl.Segmenter(undefined, { granularity: 'grapheme' }).segment(s)[Symbol.iterator]().next(); return it.value ? it.value.segment : ''; }
+  return [...s][0];
+};
+
+$('#palette').innerHTML = EMOJIS.map(e => `<button type="button" data-e="${e}">${e}</button>`).join('');
+$('#palette').addEventListener('click', e => { const b = e.target.closest('button'); if (b) $('#itemEmoji').value = b.dataset.e; });
+$('#itemEmoji').addEventListener('input', e => { const g = firstGrapheme(e.target.value); e.target.value = g; });
+
+function openItem(id, house) {
+  const it = id ? state.data.items.find(i => i.id === id) : null;
+  if (id && !it) return;
+  editing = { id: it ? it.id : null, house: it ? loc(it) : house };
+  itemDlg.className = 'dlg ' + editing.house;
+  $('#itemTitle').textContent = it ? 'Вещь' : 'Новая вещь · ' + HOUSE_NAME[editing.house];
+  $('#itemEmoji').value = it ? it.emoji : '';
+  $('#itemName').value = it ? it.name : '';
+  const del = $('#itemDel');
+  del.hidden = !it; del.textContent = 'Удалить'; del.dataset.armed = '';
+  itemDlg.showModal();
+  if (!it) $('#itemName').focus();
+}
+
+$('#app').addEventListener('click', e => {
+  const b = e.target.closest('.add');
+  if (b) { if (!state.data) { toast('Сначала подключи хранилище в ⚙️', 'warn'); return; } openItem(null, b.dataset.house); }
+});
+$('#itemCancel').addEventListener('click', () => itemDlg.close());
+$('#itemDel').addEventListener('click', async e => {
+  const b = e.currentTarget;
+  if (!b.dataset.armed) { b.dataset.armed = '1'; b.textContent = 'Точно удалить?'; return; }
+  const id = editing.id;
+  itemDlg.close();
+  delete pending[id]; savePending();
+  await change(d => { d.items = d.items.filter(i => i.id !== id); }, 'Удалена вещь');
+});
+$('#itemForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const name = $('#itemName').value.trim();
+  const emoji = firstGrapheme($('#itemEmoji').value) || '📦';
+  if (!name) return;
+  const ed = editing;
+  itemDlg.close();
+  if (ed.id) {
+    await change(d => { const it = d.items.find(i => i.id === ed.id); if (it) { it.name = name; it.emoji = emoji; } }, 'Правка: ' + name);
+  } else {
+    const id = uid();
+    await change(d => { if (!d.items.some(i => i.id === id)) d.items.push({ id, name, emoji, location: ed.house }); }, 'Новая вещь: ' + name, { landed: id });
+  }
+});
+
+/* =====================================================================
+   Настройка подключения
+   ===================================================================== */
+const setupDlg = $('#setupDlg');
+function openSetup(msg) {
+  $('#cfgRepo').value = cfg ? cfg.repo : '';
+  $('#cfgToken').value = '';
+  $('#cfgToken').placeholder = cfg ? 'оставь пустым, чтобы не менять' : 'github_pat_…';
+  const m = $('#setupMsg'); m.textContent = msg || ''; m.className = 'msg';
+  if (!setupDlg.open) setupDlg.showModal();
+}
+$('#gear').addEventListener('click', () => openSetup());
+$('#sync').addEventListener('click', () => { if (!cfg) openSetup(); else refresh(); });
+$('#cfgClose').addEventListener('click', () => setupDlg.close());
+$('#cfgReset').addEventListener('click', () => {
+  cfg = null; state = { data: null, sha: null }; pending = {};
+  ['wm.cfg', 'wm.cache', 'wm.pending'].forEach(k => LS.del(k));
+  setupDlg.close(); setSync('off'); render();
+});
+$('#setupForm').addEventListener('submit', async e => {
+  e.preventDefault();
+  const m = $('#setupMsg');
+  let repo = $('#cfgRepo').value.trim().replace(/^https?:\/\/github\.com\//, '').replace(/\.git$/, '').replace(/\/$/, '');
+  const token = $('#cfgToken').value.trim() || (cfg ? cfg.token : '');
+  if (!/^[\w.-]+\/[\w.-]+$/.test(repo)) { m.className = 'msg'; m.textContent = 'Репозиторий нужен в формате ник/имя-репозитория'; return; }
+  if (!token) { m.className = 'msg'; m.textContent = 'Вставь токен'; return; }
+  m.className = 'msg'; m.textContent = 'Проверяю…';
+  const prev = cfg;
+  cfg = { repo, token };
+  try {
+    await gh.repoCheck();
+    LS.set('wm.cfg', cfg);
+    if (!prev || prev.repo !== repo) { state = { data: null, sha: null }; LS.del('wm.cache'); pending = {}; savePending(); }
+    setupDlg.close();
+    await refresh();
+    if (state.data) toast('Подключено ✨');
+  } catch (err) {
+    cfg = prev;
+    m.className = 'msg';
+    m.textContent = err.kind === 'net' ? 'Нет связи с GitHub' : err.message;
+  }
+});
+
+/* =====================================================================
+   Сцены: небо, окна, звёзды
+   ===================================================================== */
+function rngMaker(seed) { return () => { seed |= 0; seed = seed + 0x6D2B79F5 | 0; let t = Math.imul(seed ^ seed >>> 15, 1 | seed); t = t + Math.imul(t ^ t >>> 7, 61 | t) ^ t; return ((t ^ t >>> 14) >>> 0) / 4294967296; }; }
+
+function buildScenes() {
+  const r = rngMaker(1337), rr = (a, b) => a + r() * (b - a);
+  // её город
+  let far = '', near = '', x = -8;
+  while (x < 410) { const w = rr(20, 38), h = rr(42, 88); far += `<rect x="${x.toFixed(1)}" y="${(132 - h).toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#1a0f3a" opacity=".9"/>`; x += w + rr(0, 5); }
+  x = -12;
+  const winCol = ['#19f0ff', '#ff2bd6', '#ffd27a'];
+  while (x < 410) {
+    const w = rr(24, 46), h = rr(30, 74), y = 132 - h;
+    near += `<rect x="${x.toFixed(1)}" y="${y.toFixed(1)}" width="${w.toFixed(1)}" height="${h.toFixed(1)}" fill="#0b0720"/>`;
+    for (let wy = y + 6; wy < 126; wy += 9) for (let wx = x + 5; wx < x + w - 5; wx += 8) {
+      if (r() < .2) {
+        const flick = r() < .25 ? ` class="wf" style="animation-delay:${(r() * 4).toFixed(2)}s"` : '';
+        near += `<rect x="${wx.toFixed(1)}" y="${wy.toFixed(1)}" width="3.5" height="4.5" fill="${winCol[Math.floor(r() * 3)]}" opacity=".85"${flick}/>`;
+      }
+    }
+    x += w + rr(2, 8);
+  }
+  $('#farHer').innerHTML = far;
+  $('#nearHer').innerHTML = near;
+  // его звёзды
+  let stars = '';
+  for (let i = 0; i < 46; i++) stars += `<circle class="star" cx="${rr(0, 400).toFixed(1)}" cy="${rr(2, 70).toFixed(1)}" r="${rr(.4, 1.1).toFixed(2)}" fill="#e8f4ff" style="animation-delay:${rr(0, 3).toFixed(2)}s"/>`;
+  $('#starsHis').innerHTML = stars;
+}
+
+/* ---------- частицы: дождь у неё, снег и искры у него ---------- */
+function makeParticles(canvas, kind) {
+  const ctx = canvas.getContext('2d');
+  let W = 0, H = 0, P = [];
+  const rnd = (a, b) => a + Math.random() * (b - a);
+  function spawn(init) {
+    if (kind === 'rain') return { x: rnd(-20, W + 20), y: init ? rnd(0, H) : rnd(-30, 0), v: rnd(9, 15), l: rnd(8, 16), c: Math.random() < .2 ? '255,43,214' : '140,225,255', a: rnd(.25, .6) };
+    return Math.random() < .78
+      ? { t: 's', x: rnd(0, W), y: init ? rnd(0, H) : -4, r: rnd(.8, 2.4), v: rnd(.3, .9), ph: rnd(0, 6.28) }
+      : { t: 'e', x: rnd(.1 * W, .95 * W), y: init ? rnd(0, H) : H + 4, r: rnd(.7, 1.6), v: rnd(.3, .8), ph: rnd(0, 6.28), a: rnd(.5, 1) };
+  }
+  function resize() {
+    const b = canvas.getBoundingClientRect(), d = Math.min(devicePixelRatio || 1, 2);
+    W = b.width; H = b.height;
+    canvas.width = Math.max(1, W * d); canvas.height = Math.max(1, H * d);
+    ctx.setTransform(d, 0, 0, d, 0, 0);
+    const n = Math.round(W / (kind === 'rain' ? 6 : 6.5));
+    P = Array.from({ length: n }, () => spawn(true));
+  }
+  function step() {
+    ctx.clearRect(0, 0, W, H);
+    if (kind === 'rain') {
+      ctx.lineWidth = 1;
+      for (const p of P) {
+        ctx.strokeStyle = `rgba(${p.c},${p.a})`;
+        ctx.beginPath(); ctx.moveTo(p.x, p.y); ctx.lineTo(p.x - p.l * .15, p.y - p.l); ctx.stroke();
+        p.y += p.v; p.x -= p.v * .12;
+        if (p.y - p.l > H) Object.assign(p, spawn(false));
+      }
+    } else {
+      for (const p of P) {
+        p.ph += .02;
+        if (p.t === 's') {
+          ctx.fillStyle = 'rgba(235,245,255,.85)';
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+          p.y += p.v; p.x += Math.sin(p.ph) * .4;
+          if (p.y > H + 4) Object.assign(p, spawn(false));
+        } else {
+          ctx.fillStyle = `rgba(255,${Math.round(120 + Math.sin(p.ph * 3) * 40)},50,${p.a * clamp(p.y / H + .2, 0, 1)})`;
+          ctx.beginPath(); ctx.arc(p.x, p.y, p.r, 0, 6.283); ctx.fill();
+          p.y -= p.v; p.x += Math.sin(p.ph) * .5;
+          if (p.y < -4) Object.assign(p, spawn(false));
+        }
+      }
+    }
+  }
+  new ResizeObserver(resize).observe(canvas);
+  resize();
+  return { step };
+}
+
+/* =====================================================================
+   Запуск
+   ===================================================================== */
+buildScenes();
+if (!matchMedia('(prefers-reduced-motion: reduce)').matches) {
+  const sims = [makeParticles($('#cv-her'), 'rain'), makeParticles($('#cv-his'), 'snow')];
+  (function frame() { if (!document.hidden) sims.forEach(s => s.step()); requestAnimationFrame(frame); })();
+}
+
+setSync(cfg ? 'ok' : 'off');
+render();
+if (cfg) refresh(); else openSetup();
+
+document.addEventListener('visibilitychange', () => { if (!document.hidden) refresh(); });
+setInterval(() => { if (!document.hidden) refresh(); }, 60000);
+</script>
+</body>
 </html>
